@@ -1,4 +1,28 @@
+## Section 3: User Onboarding Automation
 
+Automated user onboarding with a Bash script that supports interactive
+user creation and CSV-based batch processing.
+
+### Features
+
+- `--csv` to create multiple users from a CSV file.
+- `--dry-run` to simulate user creation without making changes.
+- `--help` to display usage instructions.
+- Idempotency: existing users are skipped instead of being created again.
+- Input validation and error handling.
+
+### Files
+
+- `scripts/onboard-user.sh` — user onboarding automation script.
+- `data/new-hires.csv` — sample CSV file containing new user details.
+- `verify-onboarding.sh` — automated verification of Section 3.
+
+### Verification
+
+Run the verification script inside the Lima VM:
+
+```bash
+bash /host/verify-onboarding.sh
 # CloudByte Solutions: Linux SysAdmin Project
 
 A Linux system administration project, built first on a local VM
@@ -69,4 +93,33 @@ files, and setgid propagation. Run it on the VM with:
     # Track 2 (Lima): repo is mounted at /host inside the VM
     bash /host/verify-permissions.sh
 
+## Section 3: User Onboarding Automation
+
+Replaced Section 1's manual user-creation work with a single script,
+`scripts/onboard-user.sh`, that takes either an interactive prompt or a
+CSV of new hires. Strict mode catches failures early, a `create_user`
+function carries the four mutating commands, and `--dry-run` lets the
+script be exercised without touching real accounts.
+
+### Script flags
+
+| Flag | Purpose |
+|---|---|
+| `--csv PATH` | Read users from a CSV (`username,group,fullname`) |
+| `--dry-run` | Print intended actions without creating anything |
+| `-h`, `--help` | Print the Usage block from the script header |
+
+A sample CSV ships at `data/new-hires.csv` for repeat runs and
+idempotency checks.
+
+### Verification
+
+`verify-onboarding.sh` walks the script and the CSV end-to-end and
+prints a ✅ or ❌ for each requirement. Run it on the VM with:
+
+    # Track 1 (Vagrant): repo is mounted at /vagrant
+    bash /vagrant/verify-onboarding.sh
+
+    # Track 2 (Lima): repo is mounted at /host inside the VM
+    bash /host/verify-onboarding.sh
 
