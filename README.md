@@ -1,28 +1,3 @@
-## Section 3: User Onboarding Automation
-
-Automated user onboarding with a Bash script that supports interactive
-user creation and CSV-based batch processing.
-
-### Features
-
-- `--csv` to create multiple users from a CSV file.
-- `--dry-run` to simulate user creation without making changes.
-- `--help` to display usage instructions.
-- Idempotency: existing users are skipped instead of being created again.
-- Input validation and error handling.
-
-### Files
-
-- `scripts/onboard-user.sh` — user onboarding automation script.
-- `data/new-hires.csv` — sample CSV file containing new user details.
-- `verify-onboarding.sh` — automated verification of Section 3.
-
-### Verification
-
-Run the verification script inside the Lima VM:
-
-```bash
-bash /host/verify-onboarding.sh
 # CloudByte Solutions: Linux SysAdmin Project
 
 A Linux system administration project, built first on a local VM
@@ -122,4 +97,3 @@ prints a ✅ or ❌ for each requirement. Run it on the VM with:
 
     # Track 2 (Lima): repo is mounted at /host inside the VM
     bash /host/verify-onboarding.sh
-
