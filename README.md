@@ -36,16 +36,19 @@ Built the core of the server: four groups (`engineering`, `marketing`,
 `verify-foundations.sh` checks the groups, users, directories and setup
 log in one go. Run it on the VM with:
 
-    # Track 1 (Vagrant): repo is mounted at /vagrant
-    bash /vagrant/verify-foundations.sh
+```bash
+# Track 1 (Vagrant): repo is mounted at /vagrant
+bash /vagrant/verify-foundations.sh
 
-    # Track 2 (Lima): repo is mounted at /host inside the VM
-    bash /host/verify-foundations.sh
+# Track 2 (Lima): repo is mounted at /host inside the VM
+bash /host/verify-foundations.sh
+```
 
 ## Section 2: File Management and Permissions
 
 Hardened the team folders and added a shared dropbox. Setgid makes team
 ownership reliable; the sticky bit makes the dropbox tamper-resistant.
+
 A permissions test report records what was attempted and what happened.
 
 ### Updated directory modes
@@ -62,11 +65,13 @@ A permissions test report records what was attempted and what happened.
 `verify-permissions.sh` checks the team folders, the dropbox, the sample
 files, and setgid propagation. Run it on the VM with:
 
-    # Track 1 (Vagrant): repo is mounted at /vagrant
-    bash /vagrant/verify-permissions.sh
+```bash
+# Track 1 (Vagrant): repo is mounted at /vagrant
+bash /vagrant/verify-permissions.sh
 
-    # Track 2 (Lima): repo is mounted at /host inside the VM
-    bash /host/verify-permissions.sh
+# Track 2 (Lima): repo is mounted at /host inside the VM
+bash /host/verify-permissions.sh
+```
 
 ## Section 3: User Onboarding Automation
 
@@ -92,8 +97,10 @@ idempotency checks.
 `verify-onboarding.sh` walks the script and the CSV end-to-end and
 prints a ✅ or ❌ for each requirement. Run it on the VM with:
 
-    # Track 1 (Vagrant): repo is mounted at /vagrant
-    bash /vagrant/verify-onboarding.sh
+```bash
+# Track 1 (Vagrant): repo is mounted at /vagrant
+bash /vagrant/verify-onboarding.sh
 
-    # Track 2 (Lima): repo is mounted at /host inside the VM
-    bash /host/verify-onboarding.sh
+# Track 2 (Lima): repo is mounted at /host inside the VM
+bash /host/verify-onboarding.sh
+```
