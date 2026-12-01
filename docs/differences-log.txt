@@ -1,0 +1,64 @@
+CloudByte differences log: local VM vs EC2 deployment
+Author: Chadi
+Drafted: 2026-12-01
+
+1. DEFAULT USER
+
+Observation: The default login user on EC2 is ec2-user, with home directory
+/home/ec2-user. On the local Lima VM, the login user is different.
+
+Implication: Absolute paths used by scripts and cron entries must match the
+home directory on the machine where they run. The EC2 cron entries therefore
+use /home/ec2-user/... rather than the local VM user's home directory.
+The onboarded users are unaffected because onboard-user.sh creates them
+independently of the default login user.
+
+2. HOME DIRECTORY
+
+Observation: The EC2 home directory is /home/ec2-user, as shown by pwd.
+
+Implication: Scripts and cron entries that use absolute paths under the home
+directory must point to the EC2 location. The scripts must be available at
+the paths used by the cron entries.
+
+3. NO SHARED MOUNT
+
+Observation: The EC2 instance has no /vagrant or /host shared mount. Its root
+filesystem is an 8 GB volume.
+
+Implication: Files cannot be accessed through the laptop's shared mount.
+They must be transferred to EC2, for example with scp, instead of relying on
+the shared mount used by the local VM.
+
+4. TIME ZONE
+
+Observation: EC2 uses UTC, and its clock is synchronized with NTP.
+
+Implication: The cron entry 0 2 * * * runs at 02:00 UTC, not 02:00 Germany
+local time. The backup schedule therefore follows the server's UTC clock.
+
+5. CRONIE DEFAULT STATE
+
+Observation: cronie was not installed by default on either the local VM at
+the start of Section 4 or the EC2 instance.
+
+Implication: The cron service must be installed and enabled explicitly on
+a fresh server before scheduled jobs can run. We cannot assume that a
+minimal Linux installation includes cronie.
+
+6. ARCHITECTURE
+
+Observation: The EC2 instance reports x86_64 with uname -m. The local Lima VM
+uses aarch64.
+
+Implication: The two environments use different CPU architectures. Software
+or binaries built for one architecture may not work on the other.
+
+7. DISK CAPACITY
+
+Observation: The EC2 root filesystem has a total capacity of 8 GB, while the
+local Lima VM was configured with a 30 GiB disk.
+
+Implication: Available disk space must be considered when storing backups
+and other project files on EC2. The smaller EC2 disk makes disk-space
+monitoring important.
