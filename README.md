@@ -134,6 +134,19 @@ the VM with:
     # Lima: repo is mounted at /host inside the VM
     bash /host/verify-backup.sh
 
+## Section 5: Catch-up and Polish
+
+Completed the midpoint catch-up work and both bonus pages. The server handbook (`docs/server-handbook.md`) documents the CloudByte system as a practical junior sysadmin runbook.
+
+Four extensions were added to the existing system:
+
+- **Custom aliases:** `docs/aliases/zz-cloudbyte-aliases.sh`
+- **Disk usage tracker:** `scripts/disk-usage-tracker.sh`, scheduled through `docs/cron/cloudbyte-disk-usage`
+- **User offboarding:** `scripts/offboard-user.sh`
+- **Admin sudo access:** `docs/sudoers/cloudbyte-admins`
+
+These additions extend the local server with reusable shell shortcuts, disk-usage monitoring, automated user offboarding, and sudo privileges for the `admins` group.
+
 
 ## Section 6: EC2 Deployment
 
