@@ -1,16 +1,52 @@
-# CloudByte Solutions: Linux SysAdmin Project
+# CloudByte Solutions, Linux Server Project
 
-A Linux system administration project, built first on a local VM
-and later deployed to AWS EC2. The scenario is CloudByte Solutions, a
-fictional 12-person startup that needs a properly configured multi-user
-Linux server: user accounts, group-based file access, automated backups,
-log analysis, and system health reporting.
+A multi-user Linux server for a 12-person startup, built on Amazon Linux 2023 and deployed to AWS EC2. The project includes user and group administration, permission-controlled shared storage, and Bash tools that automate user onboarding, backups, log analysis, and system health reporting.
+
+## Skills demonstrated
+
+- Linux user and group administration; permissions and least-privilege design
+- Bash scripting and automation: onboarding, offboarding, backups, and log analysis
+- Scheduling tasks with cron and managing log files
+- Deploying and operating a remote Linux server over SSH on AWS EC2
+- System monitoring, health reporting, and basic alerting
+
+## Repository layout
+
+```text
+linux-project/
+├── README.md
+├── data/
+│   ├── cloudbyte-users.csv
+│   └── new-hires.csv
+├── docs/
+│   ├── aliases/
+│   │   └── zz-cloudbyte-aliases.sh
+│   ├── cron/
+│   │   └── cloudbyte-disk-usage
+│   ├── differences-log.txt
+│   ├── permissions-test-report.md
+│   ├── server-handbook.md
+│   ├── server-setup-log.txt
+│   └── sudoers/
+│       └── cloudbyte-admins
+├── scripts/
+│   ├── analyse-logs.sh
+│   ├── backup-shared.sh
+│   ├── cleanup-backups.sh
+│   ├── disk-usage-tracker.sh
+│   ├── log-generator.sh
+│   ├── offboard-user.sh
+│   ├── onboard-user.sh
+│   └── system-health.sh
+├── verify-*.sh
+└── lima-al2023.yaml
 
 ## Section 1: Server Foundations
 
-Built the core of the server: four groups (`engineering`, `marketing`,
-`operations`, `admins`), twelve user accounts, and a directory tree under
-`/shared` with group-based access control.
+Established the Linux server foundation for a 12-person startup by creating
+four functional groups, twelve user accounts, and a structured shared-storage
+directory tree. Configured group-based access permissions to control access
+to team and administrative files.
 
 ### Groups and users
 
@@ -75,11 +111,10 @@ bash /host/verify-permissions.sh
 
 ## Section 3: User Onboarding Automation
 
-Replaced Section 1's manual user-creation work with a single script,
-`scripts/onboard-user.sh`, that takes either an interactive prompt or a
-CSV of new hires. Strict mode catches failures early, a `create_user`
-function carries the four mutating commands, and `--dry-run` lets the
-script be exercised without touching real accounts.
+Automated user onboarding with `scripts/onboard-user.sh`, supporting both
+interactive user creation and CSV-based processing of new hires. The script
+validates input, handles existing accounts safely, and provides a `--dry-run`
+mode to preview actions without creating user accounts.
 
 ### Script flags
 
@@ -107,13 +142,11 @@ bash /host/verify-onboarding.sh
 
 ## Section 4: Backup Automation
 
-Built two scheduled scripts to keep the team folders backed up.
-`scripts/backup-shared.sh` archives the whole `/shared` tree (excluding the
-backup directory itself) into a date-stamped `.tar.gz` under
-`/shared/backups`, with a `trap` that removes a partial archive if the
-script is interrupted mid-run. `scripts/cleanup-backups.sh` prunes archives
-older than seven days, with a `--preview` flag that lists what would go
-without deleting anything. Root cron drives both.
+Implemented automated backup and retention for the shared team directories.
+`scripts/backup-shared.sh` creates date-stamped compressed archives of
+`/shared`, while `scripts/cleanup-backups.sh` removes archives older than
+seven days. Both scripts are scheduled through root's cron, and the cleanup
+script includes a `--preview` mode to review deletions before execution.
 
 ### Schedule
 
@@ -136,7 +169,10 @@ the VM with:
 
 ## Section 5: Catch-up and Polish
 
-Completed the midpoint catch-up work and both bonus pages. The server handbook (`docs/server-handbook.md`) documents the CloudByte system as a practical junior sysadmin runbook.
+Expanded the Linux server administration project with additional tools
+and configuration for day-to-day operations. Documented the system in
+`docs/server-handbook.md`, a practical runbook covering the CloudByte
+environment and its administration tasks.
 
 Four extensions were added to the existing system:
 
@@ -150,12 +186,13 @@ These additions extend the local server with reusable shell shortcuts, disk-usag
 
 ## Section 6: EC2 Deployment
 
-Deployed the CloudByte server to a t3.micro Amazon Linux 2023 EC2 instance.
-Rebuilt the four groups, the twelve users (kate and leo dual-grouped into
-`admins`), and the full `/shared/` tree from scratch on the new host. Sent the
-two existing docs and the three scripts across with `scp`, re-established the
-backup and cleanup cron pipeline with EC2-absolute paths, and wrote a reflective
-`differences-log.txt` recording what changed between the local VM and the cloud.
+Deployed the CloudByte Linux server to an AWS EC2 `t3.micro` instance
+running Amazon Linux 2023. Recreated the four groups, twelve user accounts,
+and the complete `/shared/` directory structure, including the additional
+`admins` group membership for kate and leo. Transferred the required
+documentation and scripts using `scp`, restored the backup and cleanup
+cron jobs with paths suited to EC2, and documented the differences
+between the local VM and the cloud deployment.
 
 Files added this section:
 - `verify-ec2.sh`: runs on EC2, checks the whole deployment from scratch.
@@ -164,18 +201,21 @@ Files added this section:
 
 ## Section 7: Log Analysis Tools
 
-Built two log-analysis scripts on the EC2 server. `log-generator.sh` fabricates a
-synthetic application log at `/logs/cloudbyte-app.log` with weighted severity
-levels spread across the day. `analyse-logs.sh` summarises it into a timestamped
-report under `/logs/reports/`: counts by severity, the busiest hour, and every
-CRITICAL entry, using a `sort | uniq -c | sort -rn` pipeline. Scheduled the
-analysis hourly via cron, and added `verify-logs.sh` to check the lot.
+Implemented log generation and analysis tools on the AWS EC2 server.
+`scripts/log-generator.sh` creates synthetic application logs at
+`/logs/cloudbyte-app.log`, using weighted severity levels distributed
+throughout the day. `scripts/analyse-logs.sh` processes these logs and
+generates timestamped reports under `/logs/reports/`, including severity
+counts, the busiest hour, and all CRITICAL entries. Scheduled the analysis
+to run hourly through cron and added `verify-logs.sh` to validate the setup.
 
 ## Section 8: System Health Dashboard
 
-Built system-health.sh on the EC2 server. It snapshots uptime/load, memory,
-disk, the top processes by CPU, the status of crond and sshd, and logged-in
-users into a printf-formatted, timestamped report under /logs/health-reports/.
-It raises basic alerts (disk over 80%, zombie processes, a monitored service
-down) and archives reports older than a week. Scheduled every 2 hours via cron,
-and added verify-health.sh to check the lot.
+Implemented a system health monitoring script on the AWS EC2 server.
+`scripts/system-health.sh` collects uptime and load, memory and disk usage,
+top CPU-consuming processes, the status of `crond` and `sshd`, and logged-in
+users. It generates timestamped reports under `/logs/health-reports/`,
+raises alerts for high disk usage, zombie processes, and unavailable
+monitored services, and archives reports older than seven days. Scheduled
+the script to run every two hours through cron and added `verify-health.sh`
+to validate the setup.
